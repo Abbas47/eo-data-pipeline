@@ -1,0 +1,59 @@
+{
+  "synthetic": true,
+  "input_level": "L2A surface reflectance",
+  "operations": [
+    "warp to red-band extent",
+    "SCL masking",
+    "NDVI",
+    "COG and Zarr export"
+  ],
+  "inputs": [
+    {
+      "path": "examples/synthetic/inputs/red.tif",
+      "crs": "EPSG:32643",
+      "shape": [
+        192,
+        256
+      ],
+      "nodata": "0.0"
+    },
+    {
+      "path": "examples/synthetic/inputs/nir.tif",
+      "crs": "EPSG:32643",
+      "shape": [
+        192,
+        256
+      ],
+      "nodata": "0.0"
+    },
+    {
+      "path": "examples/synthetic/inputs/scl.tif",
+      "crs": "EPSG:32643",
+      "shape": [
+        192,
+        256
+      ],
+      "nodata": "0.0"
+    }
+  ],
+  "shape": [
+    192,
+    256
+  ],
+  "crs": "EPSG:32643",
+  "valid_pixels": 45931,
+  "total_pixels": 49152,
+  "valid_fraction": 0.9344685872395834,
+  "scale": 0.0001,
+  "offset": 0,
+  "mean_ndvi": 0.3456586791555522,
+  "min_ndvi": 0.040208037942647934,
+  "max_ndvi": 0.7052755951881409,
+  "wall_seconds": 0.06648636198951863,
+  "peak_python_allocated_bytes": 2078257,
+  "memory_note": "tracemalloc measures Python allocations, not total process/GDAL RSS",
+  "limitations": [
+    "Not atmospheric correction, orthorectification, or raw sensor calibration",
+    "SCL is not ground truth; no independent scene validation supplied"
+  ]
+}
