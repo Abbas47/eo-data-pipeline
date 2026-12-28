@@ -1,7 +1,7 @@
 {
     "chunks": [
-        256,
-        256
+        1024,
+        1024
     ],
     "compressor": {
         "blocksize": 0,

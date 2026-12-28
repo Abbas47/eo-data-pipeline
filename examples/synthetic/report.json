@@ -44,16 +44,31 @@
   "valid_pixels": 45931,
   "total_pixels": 49152,
   "valid_fraction": 0.9344685872395834,
-  "scale": 0.0001,
-  "offset": 0,
+  "masked_negative_reflectance": 0,
+  "warnings": [],
+  "calibration": {
+    "rule": "given by the user",
+    "red": {
+      "scale": 0.0001,
+      "offset": 0.0
+    },
+    "nir": {
+      "scale": 0.0001,
+      "offset": 0.0
+    }
+  },
   "mean_ndvi": 0.3456586791555522,
   "min_ndvi": 0.040208037942647934,
   "max_ndvi": 0.7052755951881409,
-  "wall_seconds": 0.06648636198951863,
-  "peak_python_allocated_bytes": 2078257,
-  "memory_note": "tracemalloc measures Python allocations, not total process/GDAL RSS",
+  "wall_seconds": 0.055279264000091644,
   "limitations": [
     "Not atmospheric correction, orthorectification, or raw sensor calibration",
-    "SCL is not ground truth; no independent scene validation supplied"
-  ]
+    "SCL is an automatic classification, not ground truth"
+  ],
+  "memory": {
+    "peak_process_bytes": 98074624,
+    "before_start_bytes": 85573632,
+    "gdal_cache_limit_mb": 128,
+    "note": "Resident memory of the whole process, GDAL included. Linux only."
+  }
 }
