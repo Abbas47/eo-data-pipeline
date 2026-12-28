@@ -18,15 +18,16 @@ p = argparse.ArgumentParser(description=__doc__)
 for name in ("red", "nir", "scl"):
     p.add_argument(f"--{name}", required=True)
 p.add_argument("--add-offset", type=float, required=True)
+p.add_argument("--dtype", choices=["float64", "float32"], default="float64")
 p.add_argument("--result", help="Output directory of eo_pipeline to compare with")
 a = p.parse_args()
 
 start = time.perf_counter()
 red, nir, scl = (rasterio.open(x).read(1) for x in (a.red, a.nir, a.scl))
 scl = scl.repeat(2, axis=0).repeat(2, axis=1)
-r, n = (x.astype("float64") + a.add_offset for x in (red, nir))
+r, n = (x.astype(a.dtype) + np.array(a.add_offset, a.dtype) for x in (red, nir))
 use = (red > 0) & (nir > 0) & np.isin(scl, [2, 4, 5, 6, 7]) & (r >= 0) & (n >= 0) & (r+n > 0)
-expected = np.where(use, (n-r)/np.where(use, n+r, 1), np.nan)
+expected = np.where(use, (n-r)/np.where(use, n+r, np.array(1, a.dtype)), np.array(np.nan, a.dtype))
 out = {"seconds": round(time.perf_counter()-start, 1), "pixels_used": int(use.sum()),
        "mean_ndvi": float(np.nanmean(expected))}
 if sys.platform.startswith("linux"):

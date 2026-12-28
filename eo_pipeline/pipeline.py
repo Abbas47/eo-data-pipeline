@@ -166,15 +166,22 @@ def _process(red, nir, scl, output, crs, resolution, calibrated, tile_size, synt
                     maximum = max(maximum, float(np.nanmax(result)))
         source_info = [{"path": str(p), "crs": s.crs.to_string(), "shape": [s.height, s.width],
                         "nodata": str(s.nodata)} for p, s in zip((red, nir, scl), src)]
+        # Some archives also store scale and offset inside the GeoTIFF.
+        disagree = [name for name, s, used in zip(("red", "nir"), src, zip(scale, offset))
+                    if (s.scales[0], s.offsets[0]) != (1, 0)
+                    and not np.allclose((s.scales[0], s.offsets[0]), used, atol=1e-9)]
     zarr.consolidate_metadata(str(out / "ndvi.zarr"))
     rio_copy(out / "ndvi-working.tif", out / "ndvi.tif", driver="COG", compress="DEFLATE",
              blocksize=256, overview_resampling="average", predictor="YES", num_threads="ALL_CPUS")
     (out / "ndvi-working.tif").unlink()
     warnings = []
+    if disagree:
+        warnings.append(f"The scale and offset stored in the {' and '.join(disagree)} file differ from those used.")
     if clear_count and negative_count/clear_count > 0.02:
         warnings.append("More than 2% of clear pixels have negative reflectance. The offset has probably "
                         "been applied twice; check whether your archive already removed it.")
-        print("WARNING:", warnings[0], file=sys.stderr)
+    for warning in warnings:
+        print("WARNING:", warning, file=sys.stderr)
     report = {"synthetic": synthetic, "input_level": "L2A surface reflectance",
               "operations": ["warp to red-band extent", "SCL masking", "NDVI", "COG and Zarr export"],
               "inputs": source_info, "shape": [height, width], "crs": target_crs.to_string(),
@@ -200,7 +207,7 @@ def preview(out):
     fig, ax = plt.subplots(figsize=(7, 5))
     im = ax.imshow(image, cmap="RdYlGn", vmin=-1, vmax=1)
     ax.set_title("NDVI, synthetic demonstration" if json.loads((out/"report.json").read_text())["synthetic"] else "NDVI")
-    ax.set_axis_off()
+    ax.set(xticks=[], yticks=[], facecolor="0.75", xlabel="Grey: masked or no data")
     fig.colorbar(im, ax=ax, label="NDVI")
     fig.tight_layout()
     fig.savefig(out / "preview.png", dpi=140)

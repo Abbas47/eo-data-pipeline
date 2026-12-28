@@ -1,0 +1,77 @@
+{
+  "synthetic": false,
+  "input_level": "L2A surface reflectance",
+  "operations": [
+    "warp to red-band extent",
+    "SCL masking",
+    "NDVI",
+    "COG and Zarr export"
+  ],
+  "inputs": [
+    {
+      "path": "data/indore/sentinel-2-c1-l2a/red.tif",
+      "crs": "EPSG:32643",
+      "shape": [
+        10980,
+        10980
+      ],
+      "nodata": "0.0"
+    },
+    {
+      "path": "data/indore/sentinel-2-c1-l2a/nir.tif",
+      "crs": "EPSG:32643",
+      "shape": [
+        10980,
+        10980
+      ],
+      "nodata": "0.0"
+    },
+    {
+      "path": "data/indore/sentinel-2-c1-l2a/scl.tif",
+      "crs": "EPSG:32643",
+      "shape": [
+        5490,
+        5490
+      ],
+      "nodata": "0.0"
+    }
+  ],
+  "shape": [
+    10980,
+    10980
+  ],
+  "crs": "EPSG:32643",
+  "valid_pixels": 104082434,
+  "total_pixels": 120560400,
+  "valid_fraction": 0.8633219033778919,
+  "masked_negative_reflectance": 2967,
+  "warnings": [],
+  "calibration": {
+    "file": "product_metadata.xml",
+    "product": "S2C_MSIL2A_20261129T053201_N0513_R105_T43QEF_20261129T084005.SAFE",
+    "baseline": "05.13",
+    "rule": "BOA_ADD_OFFSET in ESA product metadata",
+    "red": {
+      "scale": 0.0001,
+      "offset": -0.1
+    },
+    "nir": {
+      "scale": 0.0001,
+      "offset": -0.1
+    }
+  },
+  "mean_ndvi": 0.5190618061953295,
+  "min_ndvi": -1.0,
+  "max_ndvi": 1.0,
+  "wall_seconds": 21.92286887599994,
+  "limitations": [
+    "Not atmospheric correction, orthorectification, or raw sensor calibration",
+    "SCL is an automatic classification, not ground truth"
+  ],
+  "memory": {
+    "peak_process_bytes": 180948992,
+    "before_start_bytes": 72605696,
+    "gdal_cache_limit_mb": 128,
+    "note": "Resident memory of the whole process, GDAL included. Linux only."
+  }
+}

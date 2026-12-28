@@ -3,71 +3,89 @@
 [![Tests](https://github.com/Abbas47/eo-data-pipeline/actions/workflows/tests.yml/badge.svg)](https://github.com/Abbas47/eo-data-pipeline/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**A working Python pipeline for existing Sentinel-2 L2A bands: quality masking, grid alignment, NDVI, COG and Zarr export.** The included example is synthetic. No real-scene accuracy or onboard deployment is claimed.
+**Turns Sentinel-2 L2A bands into cloud-masked NDVI as COG and Zarr. It processes a full tile in 0.18 GB
+of memory and reads the reflectance offset from the product metadata.**
 
-![Synthetic NDVI demonstration](examples/synthetic/preview.png)
+![Indore scene: true colour, masked NDVI and the effect of offset mistakes](examples/indore/figure.png)
 
-## Why this project
+## Result on a real scene
 
-Satellite imagery workflows must preserve georeferencing and quality information without loading complete scenes into memory. This implementation reads bounded windows through GDAL virtual warped rasters, aligns continuous bands with bilinear resampling and categorical SCL with nearest-neighbour resampling, and exports interoperable products.
+One full tile (120 million pixels) over Indore and Ujjain, India, 29 November 2026:
+
+| | |
+|---|---|
+| Agreement with a separate whole-array calculation | same mask, NDVI within 0.00000015 |
+| Peak memory | 0.18 GB, against 3.2 GB for whole arrays in 32-bit floats |
+| Time, 2 CPU cores | 21 to 23 s, including COG and Zarr output |
+| Vegetation NDVI if the offset is ignored | 0.46 instead of 0.72 |
+
+The whole-array calculation takes only 5 s but writes no files: the gain here is memory, not speed.
+Cirrus shadows are not masked in this scene. [Full case study, method and limits](examples/indore/README.md).
+
+## Why the offset matters
+
+Since January 2022, ESA stores Sentinel-2 L2A values with 1000 added. Some archives subtract it again,
+and one of them still declares the offset afterwards. A wrong choice gives a map that looks normal and
+is wrong. This pipeline reads the offset from ESA's `MTD_MSIL2A.xml` or a STAC item. If it cannot find
+it, it stops.
 
 ```mermaid
 flowchart LR
-  A[Existing L2A red / NIR / SCL] --> B[Warp to common grid]
-  B --> C[Windowed reads]
-  C --> D[SCL + nodata mask]
-  D --> E[Reflectance scaling and NDVI]
-  E --> F[COG + Zarr + QA report]
+  A[L2A red / NIR / SCL] --> C[Windowed reads on one grid]
+  M[Product metadata] --> E
+  C --> D[Cloud and nodata mask]
+  D --> E[Reflectance and NDVI]
+  E --> F[COG + Zarr + report]
 ```
 
-## Run in five minutes
+## Quick start
 
-Python 3.11 or 3.12 recommended. From this project directory:
+Python 3.11 or 3.12:
 
 ```bash
+git clone https://github.com/Abbas47/eo-data-pipeline.git
+cd eo-data-pipeline
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[dev]'
-python -m eo_pipeline demo --output demo-output
 python -m pytest -q
 ```
 
-The demo creates deterministic red, NIR and classification rasters in UTM coordinates, including an artificial cloud and a nodata strip. These coordinates do not represent observed imagery. Inspect `report.json`, `preview.png`, `ndvi.tif` and `ndvi.zarr`.
-
-## Use real data
-
-Supply matching Sentinel-2 L2A B04 (red), B08 (NIR) and SCL files from the same acquisition. Rasterio/GDAL-supported GeoTIFF or JPEG2000 inputs are accepted. Obtain products from the [Copernicus Data Space](https://dataspace.copernicus.eu/); retain acquisition IDs, processing baseline and licensing in your case-study notes.
+Run it on your own scene. GeoTIFF and JPEG2000 bands work:
 
 ```bash
 python -m eo_pipeline run \
-  --red data/B04.tif --nir data/B08.tif --scl data/SCL.tif \
-  --crs EPSG:32643 --resolution 10 \
-  --scale 0.0001 --offset 0 --output run-output
+  --red B04.tif --nir B08.tif --scl SCL.tif \
+  --metadata MTD_MSIL2A.xml --output run-output/scene
 ```
 
-**Check the product's quantification factor and radiometric offset.** `--offset` is in reflectance units, applied AFTER scaling. Some delivered products have already applied/harmonised offsets. The defaults are not a substitute for reading metadata. `--resolution` uses target CRS units; use a projected metre CRS for metre resolutions. The output extent follows the red band; missing coverage in other bands is masked.
+- `--metadata` takes `MTD_MSIL2A.xml` or a STAC item (`.json`). Without it, give both `--scale` and `--offset`.
+- `--crs EPSG:4326` and `--resolution` change the output grid. The extent follows the red band.
+- `--tile-size` sets the window and Zarr chunk size, 1024 pixels by default.
 
-Excluded SCL classes: 0, 1, 3, 8, 9, 10, 11. This is a documented default, not a universal optimal cloud mask. NDVI is not clipped to hide out-of-range reflectance effects. Pixels with near-zero denominator are masked.
+No data at hand? `python -m eo_pipeline demo` runs on [generated bands](examples/synthetic/README.md).
 
-## Engineering decisions
+## Design decisions
 
-- Window size is configurable; 256 pixels is the default. Final preview reads at most 600×600 pixels.
-- COG uses tiled DEFLATE compression and average overviews. Tests verify the GDAL COG layout tag.
-- Zarr v2 stores dimension coordinates and a spatial-reference variable. Tests reopen it with xarray and compare every NDVI value against the GeoTIFF.
-- QA records valid fraction, NDVI summary statistics, transforms through output georeferencing, runtime and Python allocation peak. Python memory is **not** total GDAL/process memory.
-- Existing successful outputs are not silently replaced. A failed run can leave partial files; use a new directory after correcting inputs.
+- **One grid.** Red and NIR use bilinear resampling, the classification uses nearest neighbour. A band
+  already on the target grid is read directly, which is much faster than warping it.
+- **Masks.** SCL classes 0, 1, 3, 8, 9, 10 and 11 are removed: no data, saturated, cloud shadow, cloud,
+  cirrus and snow. This is a default, not the best mask for every scene.
+- **Negative reflectance is masked and counted.** NDVI has no meaning there.
+- **Warnings.** The run warns if the offset looks applied twice, or if the scale and offset stored in the
+  GeoTIFF differ from those used.
+- **Report.** `report.json` records the calibration and its source, pixel counts, NDVI statistics, time and
+  peak memory of the whole process (Linux only).
+- **Outputs are never overwritten.** A failed run can leave partial files; use a new directory.
 
-## Evidence and limitations
+## Limits
 
-The committed `examples/synthetic/report.json` records an actual execution on generated data. It validates pipeline operation, not real-scene scientific quality. This code does **not** perform raw sensor calibration, atmospheric correction or orthorectification; those operations precede its L2A inputs. Tests cover cloud masking, nodata, zero denominators, offsets, coordinate reference and output round-trips.
+- Input must already be L2A surface reflectance. There is no atmospheric correction or orthorectification.
+- The mask is only as good as ESA's scene classification.
+- The pipeline cannot tell whether bands and metadata belong to the same scene, only whether their
+  scale and offset disagree.
+- Checked on one real scene. No field measurements.
+- NDVI is the only index.
 
-Before presenting a real case study: process one public acquisition, visually compare the mask to the source bands, verify metadata/offsets, record the exact product identifier, and explain remaining cloud or shadow errors.
-
-Docker configuration and GitHub Actions are included. See [development and provenance](DEVELOPMENT.md). Code: MIT; external imagery retains its source licence.
-
-## Verification
-
-3 automated tests passed locally on CPython 3.12 using the installable package.
-The workflow above runs tests and the synthetic demo on Python 3.11 and 3.12.
-Check the badge or Actions tab for the current remote result. All committed example
-outputs use synthetic inputs; their scope and limitations are documented above.
+See [development and provenance](DEVELOPMENT.md). Code: MIT. Sentinel-2 data: contains modified
+Copernicus Sentinel data 2026.

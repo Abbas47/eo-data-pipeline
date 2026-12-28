@@ -1,0 +1,157 @@
+{
+  "stored_numbers": {
+    "pixels": 241120785,
+    "exactly_1000_apart": 241117784,
+    "new_below_1000": 2967,
+    "older_zero_where_new_below_or_at_1000": 0
+  },
+  "two_forms": {
+    "scl_differs": 0,
+    "mask_differs": 2967,
+    "largest_ndvi_difference": 0.0072727272727273196
+  },
+  "scl_percent": {
+    "0": 0.0,
+    "1": 0.0,
+    "2": 0.002,
+    "3": 0.023,
+    "4": 37.19,
+    "5": 48.799,
+    "6": 0.307,
+    "7": 0.037,
+    "8": 0.332,
+    "9": 0.003,
+    "10": 13.307,
+    "11": 0.0
+  },
+  "cases": {
+    "correct": {
+      "all": {
+        "valid_pixels": 104082434,
+        "mean_ndvi": 0.5191,
+        "mean_absolute_error": 0.0
+      },
+      "dark": {
+        "valid_pixels": 2264,
+        "mean_ndvi": 0.4306,
+        "mean_absolute_error": 0.0
+      },
+      "vegetation": {
+        "valid_pixels": 44836973,
+        "mean_ndvi": 0.7167,
+        "mean_absolute_error": 0.0
+      },
+      "bare": {
+        "valid_pixels": 58831682,
+        "mean_ndvi": 0.3719,
+        "mean_absolute_error": 0.0
+      },
+      "water": {
+        "valid_pixels": 367055,
+        "mean_ndvi": -0.0212,
+        "mean_absolute_error": 0.0
+      },
+      "unclassified": {
+        "valid_pixels": 44460,
+        "mean_ndvi": 0.4098,
+        "mean_absolute_error": 0.0
+      }
+    },
+    "older_form": {
+      "all": {
+        "valid_pixels": 104085401,
+        "mean_ndvi": 0.519,
+        "mean_absolute_error": 0.0
+      },
+      "dark": {
+        "valid_pixels": 2264,
+        "mean_ndvi": 0.4306,
+        "mean_absolute_error": 0.0
+      },
+      "vegetation": {
+        "valid_pixels": 44836984,
+        "mean_ndvi": 0.7167,
+        "mean_absolute_error": 0.0
+      },
+      "bare": {
+        "valid_pixels": 58831704,
+        "mean_ndvi": 0.3719,
+        "mean_absolute_error": 0.0
+      },
+      "water": {
+        "valid_pixels": 369989,
+        "mean_ndvi": -0.029,
+        "mean_absolute_error": 0.0
+      },
+      "unclassified": {
+        "valid_pixels": 44460,
+        "mean_ndvi": 0.4098,
+        "mean_absolute_error": 0.0
+      }
+    },
+    "offset_ignored": {
+      "all": {
+        "valid_pixels": 104085401,
+        "mean_ndvi": 0.3243,
+        "mean_absolute_error": 0.196
+      },
+      "dark": {
+        "valid_pixels": 2264,
+        "mean_ndvi": 0.292,
+        "mean_absolute_error": 0.1386
+      },
+      "vegetation": {
+        "valid_pixels": 44836984,
+        "mean_ndvi": 0.4601,
+        "mean_absolute_error": 0.2566
+      },
+      "bare": {
+        "valid_pixels": 58831704,
+        "mean_ndvi": 0.2226,
+        "mean_absolute_error": 0.15
+      },
+      "water": {
+        "valid_pixels": 369989,
+        "mean_ndvi": 0.0321,
+        "mean_absolute_error": 0.1696
+      },
+      "unclassified": {
+        "valid_pixels": 44460,
+        "mean_ndvi": 0.2688,
+        "mean_absolute_error": 0.1412
+      }
+    },
+    "offset_applied_twice": {
+      "all": {
+        "valid_pixels": 22288908,
+        "mean_ndvi": 0.6154,
+        "mean_absolute_error": 0.3545
+      },
+      "dark": {
+        "valid_pixels": 1611,
+        "mean_ndvi": 0.7053,
+        "mean_absolute_error": 0.2949
+      },
+      "vegetation": {
+        "valid_pixels": 325334,
+        "mean_ndvi": 0.8951,
+        "mean_absolute_error": 0.4471
+      },
+      "bare": {
+        "valid_pixels": 21859546,
+        "mean_ndvi": 0.6113,
+        "mean_absolute_error": 0.3531
+      },
+      "water": {
+        "valid_pixels": 73500,
+        "mean_ndvi": 0.5375,
+        "mean_absolute_error": 0.3552
+      },
+      "unclassified": {
+        "valid_pixels": 28917,
+        "mean_ndvi": 0.7554,
+        "mean_absolute_error": 0.3952
+      }
+    }
+  }
+}

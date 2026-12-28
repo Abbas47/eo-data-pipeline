@@ -73,6 +73,10 @@ def test_unknown_offset_stops_and_double_correction_warns(tmp_path):
     assert report["masked_negative_reflectance"] > 0
     assert "applied twice" in report["warnings"][0]
     assert -1 <= report["min_ndvi"] <= report["max_ndvi"] <= 1
+    with rasterio.open(bands[0], "r+") as red:
+        red.scales, red.offsets = (0.0001,), (-0.1,)
+    report = process(*bands, tmp_path / "c", scale=0.0001, offset=0)
+    assert "stored in the red file differ" in report["warnings"][0]
 
 
 def test_cog_zarr_roundtrip_and_cloud_mask(tmp_path):
